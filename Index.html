@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routine Coach – a guided, trackable routine for men's care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F0; --surface:#FFFFFF; --ink:#0E1F1E; --muted:#566967; --muted:#586B69;
+  --line:#D3DCDA; --teal:#0F4C45; --teal-soft:#DDEBE8; --lime:#C8EA3C; --warn:#B5482A; --warn-soft:#F7E5DE;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0B1514;--surface:#13221F;--ink:#E8F0EE;--muted:#95A9A5;--line:#264039;--teal:#7FD6C4;--teal-soft:#183530;--lime:#C8EA3C;--warn:#F0987C;--warn-soft:#3A2019}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+h1{font-size:clamp(2rem,7vw,3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.brand b{font-family:var(--head);font-size:1.1rem}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stack>*+*{margin-top:14px}
+
+/* setup */
+.q{margin-top:26px}
+.q h2{margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;flex-direction:column}
+.opt small{color:var(--muted)}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.go{margin-top:28px;width:100%;background:var(--teal);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:600;font-size:1.05rem}
+@media (prefers-color-scheme:dark){.go{color:#07201B}}
+.go:disabled{opacity:.4;cursor:not-allowed}
+
+/* tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin:18px 0}
+.tab{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.tab[aria-selected=true]{color:#07201B}}
+
+/* today */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.streak{font-family:var(--head);font-weight:800;font-size:2.2rem;line-height:1;text-align:right}
+.streak small{display:block;font:500 .8rem var(--body);color:var(--muted)}
+.step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--teal);background:none;display:grid;place-items:center;margin-top:1px}
+.chk[aria-checked=true]{background:var(--teal)}
+.chk[aria-checked=true]::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+@media (prefers-color-scheme:dark){.chk[aria-checked=true]::after{border-color:#07201B}}
+.step .t{font-weight:600}
+.step.done .t{text-decoration:line-through;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:1px 9px;margin-left:6px;font-weight:600}
+.how{display:none;color:var(--muted);font-size:.93rem;margin-top:4px}
+.step.open .how{display:block}
+.more{background:none;border:0;color:var(--teal);padding:0;font-size:.9rem;font-weight:600;margin-top:2px}
+.notice{border-radius:12px;padding:14px 16px;background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn)}
+.notice b{color:var(--warn)}
+.nudge{background:var(--lime);color:#18220A;border-radius:12px;padding:14px 16px}
+.nudge button{margin-top:8px;background:#18220A;color:var(--lime);border:0;border-radius:9px;padding:8px 14px;font-weight:600}
+
+/* timeline */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:14px 0 6px}
+.col{display:grid;gap:4px;justify-items:center;padding:6px 0;border-radius:8px}
+.col.now{background:var(--teal-soft);outline:1.5px solid var(--teal)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--teal)}
+.wk{font-size:.7rem;color:var(--muted);text-align:center}
+.phase{border-left:4px solid var(--line);padding:2px 0 2px 14px}
+.phase.now{border-color:var(--lime);background:linear-gradient(90deg,var(--teal-soft),transparent)}
+.phase .w{font-size:.82rem;color:var(--muted);font-weight:600}
+
+/* progress */
+.rate{display:flex;gap:8px;flex-wrap:wrap}
+.rate button,.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px}
+.rate button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media (prefers-color-scheme:dark){.rate button[aria-pressed=true],.chip[aria-pressed=true]{color:#07201B}}
+textarea,input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.save{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:600}
+@media (prefers-color-scheme:dark){.save{color:#07201B}}
+.log{border-top:1px solid var(--line);padding:10px 0}
+.log:first-child{border-top:0}
+svg.spark{width:100%;height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{font-family:var(--head);font-size:1.6rem;font-weight:800}
+label{font-size:.9rem;font-weight:600;display:block;margin-bottom:4px}
+.foot{margin-top:30px;font-size:.82rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.step,.chk{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>Routine Coach</b><button class="link" id="reset" hidden>Start over</button></div>
+  <main id="app"></main>
+  <p class="foot">An independent concept tool inspired by customer feedback; not an official Man Matters app and not medical advice. Always follow the instructions on your product's pack, and see a doctor for persistent hair loss, skin or scalp problems. Your data stays in this browser.</p>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const CONCERNS = {
+  hair:  {name:"Hair thinning or regrowth", sub:"Shampoo, serum, kit"},
+  scalp: {name:"Dandruff and scalp care",  sub:"Anti-dandruff shampoo, scalp kit"},
+  beard: {name:"Beard growth and grooming", sub:"Serum, gummies, beard care"},
+  skin:  {name:"Face, body and hygiene",    sub:"Face wash, body wash, intimate wash"},
+  supp:  {name:"Gummies and supplements",   sub:"Biotin, shilajit, creatine"}
+};
+const SENS = {
+  hair:["Normal scalp","Dry or sensitive scalp"],
+  scalp:["Oily scalp","Dry or tight after washing"],
+  beard:["Normal skin under the beard","Dry or sensitive skin"],
+  skin:["Oily or combination skin","Dry or sensitive skin"],
+  supp:["I take them in the morning","I take them in the evening"]
+};
+const ALL=[0,1,2,3,4,5,6];
+function steps(c,dry){
+  const S={
+  hair:[
+    {id:"kit",n:"Regrowth kit",w:"Morning",d:ALL,core:1,h:"Use exactly as directed on the pack, at the same time every day so it becomes automatic."},
+    {id:"sham",n:"DHT blocking shampoo",w:"Evening",d:dry?[1,4]:[1,3,5],core:1,h:"Massage into the scalp for a minute or two, rinse well. Washing more often than needed can dry the scalp."},
+    {id:"ser",n:"Hair serum",w:"Evening",d:ALL,core:0,h:"Part the hair at the thinning areas, apply to a dry scalp and massage gently for a minute."},
+    {id:"ph",n:"Progress photo",w:"Weekly",d:[0],core:1,h:"Same spot, same light, same angle: hairline, temples and crown. Small changes are easy to miss in the mirror."}],
+  scalp:[
+    {id:"sham",n:"Anti-dandruff shampoo",w:"Evening",d:dry?[2,5]:[1,3,5,0],core:1,h:"Leave on the scalp for the time stated on the pack, then rinse well. If your scalp feels tight, wash less often."},
+    {id:"kit",n:"Scalp care kit",w:"Evening",d:[1,4],core:1,h:"Use as directed on the pack."},
+    {id:"cond",n:"Light conditioner on the hair lengths",w:"After shampoo",d:dry?[2,5]:[1,3,5,0],core:0,h:"Apply to the lengths only, not the scalp, to fight roughness. Any gentle conditioner works."}],
+  beard:[
+    {id:"gum",n:"Beard gummies",w:"Morning",d:ALL,core:1,h:"Take at the same time daily, with a meal if that helps you remember."},
+    {id:"ser",n:"Beard growth serum",w:"Evening",d:ALL,core:1,h:"Apply to clean, dry skin on the patchy areas and massage in for a minute. Start with the amount on the pack."},
+    {id:"wash",n:"Beard wash",w:"Evening",d:dry?[2,5]:[1,3,5],core:0,h:"Use a beard-specific wash, then pat dry. Skip serum until skin is dry."},
+    {id:"oil",n:"Beard oil or balm",w:"Morning",d:ALL,core:0,h:"A few drops on damp beard to soften and style. It also reduces itch while the beard grows."},
+    {id:"ph",n:"Progress photo",w:"Weekly",d:[0],core:1,h:"Same light and angle each time, so you can compare patches fairly."}],
+  skin:[
+    {id:"face",n:"Face wash",w:dry?"Evening":"Morning and evening",d:ALL,core:1,h:dry?"Once a day is enough while skin settles. Rinse with lukewarm water.":"Wet face, massage 30 seconds, rinse. Wash after workouts too."},
+    {id:"body",n:"Body wash",w:"After workout",d:ALL,core:1,h:"Shower soon after sweating. Rinse fully, especially skin folds."},
+    {id:"int",n:"Intimate wash",w:"After workout",d:ALL,core:1,h:"Use only on the external area, a small amount, and rinse well."},
+    {id:"moist",n:"Lightweight moisturiser",w:"After washing",d:ALL,core:0,h:"Apply to slightly damp skin, especially after air-conditioned gyms and offices. Choose a non-greasy one."}],
+  supp:[
+    {id:"bio",n:"Biotin gummies",w:dry?"Evening":"Morning",d:ALL,core:1,h:"Follow the serving size on the pack. Do not double up if you miss a day."},
+    {id:"shi",n:"Shilajit gummies",w:dry?"Evening":"Morning",d:ALL,core:1,h:"Follow the pack directions. Check with a doctor if you take medication."},
+    {id:"cre",n:"Creatine",w:"Daily",d:ALL,core:1,h:"Follow the dose on the pack, mixed in water. Daily consistency matters more than timing."}]
+  };
+  return S[c];
+}
+const TIMELINES={
+ hair:[[1,4,"Settling in","Expect little visible change. Build the habit and take your first photo. Some people notice extra shedding early on."],
+       [5,8,"Early signs","Hair may feel slightly thicker or shed less. Compare photos, not mirror glances."],
+       [9,12,"Judge the trend","Look at photos from week 1 against now. Hair cycles are slow, so visible results typically take 3 to 6 months."]],
+ scalp:[[1,2,"Quick relief","Itching and flakes usually calm down first."],
+       [3,4,"Watch for return","Flakes can creep back. Check your scalp: tight or dry means wash less often and add a conditioner."],
+       [5,12,"Maintain","Find the lowest wash frequency that keeps flakes away and keep to it."]],
+ beard:[[1,4,"Early days","Growth is slow and uneven. Learn the serum routine and take your first photo."],
+       [5,8,"Patches vary","Some areas respond faster than others. Start conditioning as the hair lengthens."],
+       [9,12,"Fill-in phase","Compare photos from week 1. Let it grow before trimming, then shape gently."]],
+ skin:[[1,2,"Adjust","Notice oiliness and dryness. Some tightness means cut back or add a moisturiser."],
+       [3,6,"Dial in","Settle on frequency for your skin type, especially if you use air-conditioned places."],
+       [7,12,"Maintain","Keep the basics steady. Change one product at a time."]],
+ supp:[[1,2,"Build the habit","Pick a fixed time and pair it with something you already do."],
+       [3,6,"Beat the boredom","Taste fatigue is common. Take them with food, or switch the time of day."],
+       [7,12,"Reorder smart","Use the pack tracker so you reorder before you run out, and compare price per serving."]]
+};
+const TIPS={
+ dry:{hair:"Your scalp feels dry: cut washing to twice a week and avoid very hot water.",
+      scalp:"Dryness and tightness mean the shampoo may be too frequent. Drop one wash a week and add a conditioner on the lengths.",
+      beard:"Skin feels dry: use beard wash only twice a week and apply oil or balm daily.",
+      skin:"Dryness noted: wash your face once a day and add a lightweight moisturiser.",
+      supp:""}
+};
+
+/* ---------- state ---------- */
+const KEY="routine_coach_v1";
+let mem=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return mem}};
+const save=()=>{mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=load(), tab="today", draft={c:null,s:null,simple:true};
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const key=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const parse=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const week=()=>Math.floor(dayDiff(S.start,key())/7)+1;
+
+function todaysSteps(){
+  const wk=week(), dow=new Date().getDay();
+  return steps(S.c,S.s===1).filter(x=>x.d.includes(dow)&&(!S.simple||x.core||wk>2));
+}
+function doneOn(k){return (S.checks[k]||[])}
+function streak(){
+  let n=0,d=new Date();
+  // a day counts if at least one step was checked; today is allowed to be empty
+  if(!doneOn(key(d)).length) d.setDate(d.getDate()-1);
+  while(doneOn(key(d)).length){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  $("#reset").hidden=true;
+  const sensOpts=draft.c?SENS[draft.c]:[];
+  app.innerHTML=`
+  <h1>A routine that tells you what to do today.</h1>
+  <p class="muted" style="margin-top:12px;max-width:46ch">Products work best when you know the steps, the timing and what progress to expect. Answer two questions and get a plan you can tick off and track.</p>
+  <div class="q"><h2>What do you want to work on?</h2><div class="opts" id="o1">
+    ${Object.entries(CONCERNS).map(([k,v])=>`<button class="opt" data-c="${k}" aria-pressed="${draft.c===k}">${v.name}<small>${v.sub}</small></button>`).join("")}
+  </div></div>
+  ${draft.c?`<div class="q"><h2>${draft.c==="supp"?"When will you take them?":"How does it feel right now?"}</h2><div class="opts" id="o2">
+    ${sensOpts.map((t,i)=>`<button class="opt" data-s="${i}" aria-pressed="${draft.s===i}">${t}</button>`).join("")}
+  </div></div>
+  <div class="q"><h2>How many steps do you want to start with?</h2><div class="opts" id="o3">
+    <button class="opt" data-m="1" aria-pressed="${draft.simple}">Keep it simple<small>Core steps only for 2 weeks, then add the rest</small></button>
+    <button class="opt" data-m="0" aria-pressed="${!draft.simple}">Full routine from day one</button>
+  </div></div>`:""}
+  <button class="go" id="go" ${draft.c&&draft.s!==null?"":"disabled"}>Build my routine</button>`;
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{draft.c=b.dataset.c;draft.s=null;renderSetup()});
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{draft.s=+b.dataset.s;renderSetup()});
+  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{draft.simple=b.dataset.m==="1";renderSetup()});
+  $("#go").onclick=()=>{S={c:draft.c,s:draft.s,simple:draft.simple,start:key(),checks:{},logs:[],pack:{price:"",count:"",startDate:key()}};save();tab="today";render()};
+}
+
+/* ---------- dashboard ---------- */
+function render(){
+  if(!S){renderSetup();return}
+  $("#reset").hidden=false;
+  app.innerHTML=`
+  <h1 style="font-size:clamp(1.6rem,5vw,2.2rem)">${CONCERNS[S.c].name}</h1>
+  <p class="muted">Week ${week()} of your routine</p>
+  <div class="tabs" role="tablist">
+    ${[["today","Today"],["plan","Plan"],["track","Progress"]].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}
+  </div>
+  <div id="view" class="stack"></div>`;
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  ({today:vToday,plan:vPlan,track:vTrack})[tab]($("#view"));
+}
+
+function vToday(el){
+  const list=todaysSteps(), k=key(), done=doneOn(k);
+  const left=list.filter(x=>!done.includes(x.id)).length;
+  const lastLog=S.logs[S.logs.length-1];
+  const needCheck=week()>=4&&(!lastLog||dayDiff(lastLog.date,k)>=7);
+  const dryNote=lastLog&&lastLog.tag==="Dry"&&TIPS.dry[S.c];
+  el.innerHTML=`
+  <div class="hello"><div><h2>${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})}</h2>
+    <p class="muted">${list.length?(left?left+" of "+list.length+" steps left":"All done for today"):"Rest day. Nothing to do."}</p></div>
+    <div class="streak">${streak()}<small>day streak</small></div></div>
+  ${dryNote?`<div class="notice"><b>Dryness reported.</b> ${esc(TIPS.dry[S.c])}</div>`:""}
+  ${needCheck?`<div class="nudge"><b>Time for a check-in.</b> You have not logged progress in a week. It takes ten seconds.<br><button id="ci">Log how it's going</button></div>`:""}
+  <div class="card">${list.length?list.map(x=>`
+    <div class="step ${done.includes(x.id)?"done":""}" data-id="${x.id}">
+      <button class="chk" role="checkbox" aria-checked="${done.includes(x.id)}" aria-label="Mark ${esc(x.n)} done"></button>
+      <div><div class="t">${x.n}<span class="tag">${x.w}</span></div>
+      <button class="more">How to</button><div class="how">${x.h}</div></div>
+    </div>`).join(""):`<p class="muted">No steps scheduled today.</p>`}</div>
+  ${S.simple&&week()<=2?`<p class="muted">Starter mode: extra steps unlock in week 3 so the routine stays easy.</p>`:""}
+  ${S.c==="supp"?packCard():""}`;
+  el.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{
+    const id=b.closest(".step").dataset.id, a=doneOn(k).slice();
+    const i=a.indexOf(id); i>-1?a.splice(i,1):a.push(id);
+    S.checks[k]=a;save();render();
+  });
+  el.querySelectorAll(".more").forEach(b=>b.onclick=()=>{
+    const s=b.closest(".step");s.classList.toggle("open");b.textContent=s.classList.contains("open")?"Hide":"How to";
+  });
+  const ci=$("#ci");if(ci)ci.onclick=()=>{tab="track";render()};
+  bindPack(el);
+}
+
+function packCard(){
+  const p=S.pack, price=parseFloat(p.price), n=parseInt(p.count,10);
+  const per=price>0&&n>0?(price/n):null;
+  const used=Math.max(0,dayDiff(p.startDate,key()));
+  const left=n>0?n-used:null;
+  return `<div class="card stack"><h3>Pack tracker</h3>
+   <div class="row"><div><label for="pp">Pack price (₹)</label><input id="pp" type="number" min="0" value="${esc(p.price)}"></div>
+   <div><label for="pc">Servings in pack</label><input id="pc" type="number" min="1" value="${esc(p.count)}"></div></div>
+   <div class="row"><div><div class="res">${per?"₹"+per.toFixed(1):"–"}</div><span class="muted">per serving</span></div>
+   <div><div class="res">${left!==null?(left>0?left:0):"–"}</div><span class="muted">${left!==null&&left<=7?"servings left. Reorder now.":"servings left (1 a day)"}</span></div></div>
+   <button class="link" id="newpack" style="text-align:left">I opened a new pack today</button>
+   <p class="muted" style="font-size:.88rem">Compare price per serving across pack sizes before you reorder.</p></div>`;
+}
+function bindPack(el){
+  const pp=el.querySelector("#pp"),pc=el.querySelector("#pc"),np=el.querySelector("#newpack");
+  if(!pp)return;
+  const upd=()=>{S.pack.price=pp.value;S.pack.count=pc.value;save()};
+  pp.onchange=()=>{upd();render()};pc.onchange=()=>{upd();render()};
+  np.onclick=()=>{S.pack.startDate=key();save();render()};
+}
+
+function vPlan(el){
+  const wk=week(), phases=TIMELINES[S.c];
+  const cols=[];
+  for(let w=1;w<=12;w++){
+    let dots="";
+    for(let d=0;d<7;d++){
+      const dt=parse(S.start);dt.setDate(dt.getDate()+(w-1)*7+d);
+      dots+=`<span class="dot ${doneOn(key(dt)).length?"on":""}"></span>`;
+    }
+    cols.push(`<div><div class="col ${w===wk?"now":""}">${dots}</div><div class="wk">${w}</div></div>`);
+  }
+  el.innerHTML=`
+  <div class="card"><h3>Your first 12 weeks</h3>
+    <p class="muted">Each column is a week, each dot a day you did at least one step.</p>
+    <div class="grid" aria-label="Consistency grid">${cols.join("")}</div></div>
+  <div class="stack">${phases.map(([a,b,t,x])=>`
+    <div class="phase ${wk>=a&&wk<=b?"now":""}"><div class="w">Weeks ${a}–${b}${wk>=a&&wk<=b?" · you are here":""}</div><h3>${t}</h3><p>${x}</p></div>`).join("")}</div>
+  <div class="card"><h3>Your steps</h3><div style="margin-top:6px">${steps(S.c,S.s===1).map(x=>`
+    <div class="step"><div><div class="t">${x.n}<span class="tag">${x.w}</span></div>
+    <p class="muted" style="font-size:.93rem">${x.d.length===7?"Every day":"On "+x.d.map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")}${S.simple&&!x.core?" (from week 3)":""}</p></div></div>`).join("")}</div></div>`;
+}
+
+let draftLog={score:null,tag:null};
+function vTrack(el){
+  const logs=S.logs;
+  const tags=["Better","Same","Worse","Dry"];
+  el.innerHTML=`
+  <div class="card stack"><h3>How is it going?</h3>
+    <div><label>Overall progress</label><div class="rate" id="sc">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${draftLog.score===n}">${n}</button>`).join("")}</div>
+    <p class="muted" style="font-size:.85rem;margin-top:4px">1 is no change, 5 is clear improvement</p></div>
+    <div><label>Anything to flag?</label><div class="rate" id="tg">${tags.map(t=>`<button class="chip" data-t="${t}" aria-pressed="${draftLog.tag===t}">${t}</button>`).join("")}</div></div>
+    <div><label for="nt">Note (optional)</label><textarea id="nt" rows="2" maxlength="300" placeholder="e.g. less itching, new patch filling in"></textarea></div>
+    <button class="save" id="sv" ${draftLog.score?"":"disabled"}>Save check-in</button></div>
+  <div class="card"><h3>Your trend</h3>${logs.length>1?spark(logs):`<p class="muted">Log at least two check-ins to see your trend.</p>`}
+    <div style="margin-top:10px">${logs.slice().reverse().map(l=>`
+    <div class="log"><b>${parse(l.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</b> · ${l.score}/5${l.tag?` <span class="tag">${l.tag}</span>`:""}${l.note?`<p class="muted">${esc(l.note)}</p>`:""}</div>`).join("")||`<p class="muted">No check-ins yet. Log one every week or two.</p>`}</div></div>`;
+  el.querySelectorAll("#sc button").forEach(b=>b.onclick=()=>{draftLog.score=+b.dataset.n;vTrack(el)});
+  el.querySelectorAll("#tg button").forEach(b=>b.onclick=()=>{const n=$("#nt").value;draftLog.tag=draftLog.tag===b.dataset.t?null:b.dataset.t;vTrack(el);$("#nt").value=n});
+  $("#sv").onclick=()=>{
+    S.logs.push({date:key(),score:draftLog.score,tag:draftLog.tag,note:$("#nt").value.trim()});
+    draftLog={score:null,tag:null};save();tab="today";render();
+  };
+}
+function spark(logs){
+  const w=300,h=60,p=8,n=logs.length;
+  const pts=logs.map((l,i)=>[p+i*(w-2*p)/(n-1),h-p-(l.score-1)*(h-2*p)/4]);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Progress ratings over time" preserveAspectRatio="none">
+   <polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="${pts.map(q=>q.join(",")).join(" ")}"/>
+   ${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--lime)" stroke="var(--teal)" stroke-width="2"/>`).join("")}</svg>`;
+}
+
+$("#reset").onclick=()=>{if(confirm("Start over? This clears your routine and progress on this device.")){S=null;draft={c:null,s:null,simple:true};try{localStorage.removeItem(KEY)}catch(e){}renderSetup()}};
+render();
+</script>
+</body>
+</html>
